@@ -1,177 +1,229 @@
 table fact_district_quarter
+	lineageTag: 83e314eb-10f9-4dd2-a113-b13f941d31af
 
-	measure 'Tests' = SUM(fact_district_quarter[n_tests])
+	measure Tests = SUM(fact_district_quarter[n_tests])
 		formatString: #,0
+		lineageTag: 4aa95156-c174-4873-b0dd-85ce009f8d36
 
 	measure 'Download Mbps' = DIVIDE(SUM(fact_district_quarter[dl_x]), [Tests])
 		formatString: 0.0
+		lineageTag: 48ec50ff-ebf5-4e83-a438-cfe852efb4b0
 
 	measure 'Upload Mbps' = DIVIDE(SUM(fact_district_quarter[ul_x]), [Tests])
 		formatString: 0.0
+		lineageTag: 33aac854-c09c-4107-88f8-2daa846ae5fe
 
 	measure 'Latency ms' = DIVIDE(SUM(fact_district_quarter[lat_x]), SUM(fact_district_quarter[lat_tests]))
 		formatString: 0.0
+		lineageTag: 64b154f9-f725-4b7d-9348-0734d2d805c3
 
 	measure '% Tests Below 10 Mbps' = DIVIDE(SUM(fact_district_quarter[tests_lt10]), [Tests])
 		formatString: 0.0%
+		lineageTag: af62b8f5-93e8-4ca2-80d3-a42ecd01c47a
 
 	measure 'National Download' = CALCULATE([Download Mbps], REMOVEFILTERS(dim_district))
 		formatString: 0.0
+		lineageTag: c5312270-40d1-4d47-b9d5-aeadbb3faba9
 
 	measure 'Ratio to National' = DIVIDE([Download Mbps], [National Download])
 		formatString: 0.00
+		lineageTag: e3821156-4c1d-43a9-8453-693196d83c70
 
 	measure 'Download Last Quarter' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Download Mbps], dim_quarter[q_idx] = q)
 		formatString: 0.0
+		lineageTag: 6f7bafcb-02cc-4318-8ce2-5a1e2b25e9f2
 
 	measure 'Download Year Ago' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Download Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
 		formatString: 0.0
+		lineageTag: 98f3058d-631d-42f3-9dbc-e03cdd2cce73
 
 	measure 'Download YoY %' = VAR ago = [Download Year Ago] RETURN IF(NOT ISBLANK(ago), DIVIDE([Download Last Quarter], ago) - 1)
 		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 8b36fbec-f0e9-41dc-8b04-135db7114f81
 
 	measure 'Download YoY Text' = VAR c = [Download YoY %] RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+		lineageTag: 15c8bde4-8f05-4775-b43c-0f4498f80587
 
 	measure 'Upload Last Quarter' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Upload Mbps], dim_quarter[q_idx] = q)
 		formatString: 0.0
+		lineageTag: 747485cf-1bf6-4917-8983-256c1b5eec5f
 
 	measure 'Upload Year Ago' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Upload Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
 		formatString: 0.0
+		lineageTag: d751cf8c-ddf1-434c-9511-96faa974da81
 
 	measure 'Upload YoY %' = VAR ago = [Upload Year Ago] RETURN IF(NOT ISBLANK(ago), DIVIDE([Upload Last Quarter], ago) - 1)
 		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 70279425-cee9-4bf6-9178-0e084d5eb96f
 
 	measure 'Upload YoY Text' = VAR c = [Upload YoY %] RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+		lineageTag: 4b9ffea3-1ebe-4eb1-9b94-42f628498f95
 
 	measure 'Latency Last Quarter' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Latency ms], dim_quarter[q_idx] = q)
 		formatString: 0.0
+		lineageTag: c4d7751d-cefd-4f45-aed9-a2a742bc8e79
 
 	measure 'Latency Year Ago' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Latency ms], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
 		formatString: 0.0
+		lineageTag: 3e382549-f077-473a-8a55-2a6f0b26360f
 
 	measure 'Latency YoY %' = VAR ago = [Latency Year Ago] RETURN IF(NOT ISBLANK(ago), DIVIDE([Latency Last Quarter], ago) - 1)
 		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: b56ddea4-4286-4d81-94dd-c0d69e4b55d2
 
 	measure 'Latency YoY Text' = VAR c = [Latency YoY %] RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+		lineageTag: be188215-00be-4e0b-85c9-cd7ab779255c
 
 	measure 'Tests Last Quarter' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Tests], dim_quarter[q_idx] = q)
 		formatString: #,0
+		lineageTag: f19786f2-edfc-4546-914a-c640f909b3a5
 
 	measure 'Tests Year Ago' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Tests], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
 		formatString: #,0
+		lineageTag: e839b4b3-84e0-441f-8932-ff6c0ae7c6d9
 
 	measure 'Tests YoY %' = VAR ago = [Tests Year Ago] RETURN IF(NOT ISBLANK(ago), DIVIDE([Tests Last Quarter], ago) - 1)
 		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: bb5f1e81-80e7-4a26-8e06-4014f2f398d4
 
 	measure 'Tests YoY Text' = VAR c = [Tests YoY %] RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+		lineageTag: 7336ad71-8a18-4d9d-ac3f-6ad192c33aa4
 
 	measure 'Latest Download' = CALCULATE([Download Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
 		formatString: 0.0
+		lineageTag: fae12711-44d2-434e-b63b-607e5720cd01
 
 	measure 'First Download' = CALCULATE([Download Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "First")
 		formatString: 0.0
+		lineageTag: fcc84b14-9a27-40ff-a35e-d8e1ba92bc7d
 
 	measure 'Change Since 2019 %' = DIVIDE([Latest Download], [First Download]) - 1
 		formatString: +0%;-0%;0%
+		lineageTag: d75a9b1f-77a8-4566-93a3-ee6732e81d3e
 
 	measure 'Latest National' = CALCULATE([National Download], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
 		formatString: 0.0
+		lineageTag: 56377ce1-bb9e-4214-ba07-bc43a6b7acc0
 
 	measure 'Latest Ratio' = DIVIDE([Latest Download], [Latest National])
 		formatString: 0.00
+		lineageTag: 609b4318-9f4d-4197-a511-0de954856d8d
 
 	measure 'First Ratio' = DIVIDE([First Download], CALCULATE([National Download], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "First"))
 		formatString: 0.00
+		lineageTag: 396a1258-0e79-4b47-8985-274a2feb1a92
 
 	measure 'Ratio Change' = [Latest Ratio] - [First Ratio]
 		formatString: +0.00;-0.00;0.00
+		lineageTag: 652b98bf-c7e9-4b6c-bd24-0a874c7944d3
 
 	measure 'Districts Fell Behind' = COUNTROWS(FILTER(VALUES(dim_district[district]), [Ratio Change] < 0))
 		formatString: 0
+		lineageTag: 83ce2941-59b8-4630-b912-447e839f7e39
 
 	measure 'Latest Tests' = CALCULATE([Tests], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
 		formatString: #,0
+		lineageTag: be89c553-5397-421a-816a-39bfc2639635
 
 	measure 'Latest Upload' = CALCULATE([Upload Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
 		formatString: 0.0
+		lineageTag: 9723b214-f435-4089-a0ed-5112b46d9846
 
 	measure 'Latest Latency' = CALCULATE([Latency ms], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
 		formatString: 0.0
+		lineageTag: fc9d4a8b-65d8-4b38-ae8b-a69c1275f9d8
 
 	measure 'Latest % Below 10 Mbps' = CALCULATE([% Tests Below 10 Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
 		formatString: 0.0%
+		lineageTag: ca8b673c-ed06-4cb4-b737-3d92adcfb142
 
 	measure 'Slow Rank' = IF(HASONEVALUE(dim_district[district]), RANKX(ALL(dim_district), [Latest Download], , ASC))
 		formatString: 0
+		lineageTag: 908f1de9-0857-4a10-8416-4fd9437d02da
 
 	measure 'Slowest District' = CONCATENATEX(TOPN(1, VALUES(dim_district[district]), [Latest Download], ASC), dim_district[district], ", ")
+		lineageTag: 1afd208d-dde6-46e0-be9b-f09e27a7d2b4
 
 	measure 'Slowest Download' = MINX(VALUES(dim_district[district]), [Latest Download])
 		formatString: 0.0
+		lineageTag: 7afb89db-4b9c-4131-ad1e-cc0bdf838d72
 
 	measure 'Fastest to Slowest' = DIVIDE(MAXX(VALUES(dim_district[district]), [Latest Download]), [Slowest Download])
 		formatString: 0.00
+		lineageTag: 2bba8615-8775-4f98-9829-b9fc9a0cb186
 
 	measure 'Rest to City Ratio' = DIVIDE(CALCULATE([Download Mbps], dim_district[grp] = "Rest of country"), CALCULATE([Download Mbps], dim_district[grp] <> "Rest of country"))
 		formatString: 0.00
+		lineageTag: fb6ff907-df77-425b-9da4-d9492a109511
 
 	measure 'Share of Tests' = DIVIDE([Tests], CALCULATE([Tests], REMOVEFILTERS(dim_district)))
 		formatString: 0.0%
+		lineageTag: 4c8d276e-d1f4-4fa5-aad1-f1f7aa212500
 
 	measure 'Dhaka Share of Tests' = CALCULATE([Share of Tests], dim_district[district] = "Dhaka")
 		formatString: 0.0%
+		lineageTag: 26e39d93-0397-410d-b613-fff45bf97d0c
 
 	column district
 		dataType: string
 		isHidden
+		lineageTag: f3c32748-7b41-4d7a-92ac-539c40deaece
 		summarizeBy: none
 		sourceColumn: district
 
 	column quarter
 		dataType: string
 		isHidden
+		lineageTag: 023b61a4-876c-4498-a42d-367411fdd6da
 		summarizeBy: none
 		sourceColumn: quarter
 
 	column tiles
 		dataType: double
 		isHidden
+		lineageTag: a689b5e5-3d25-408c-912d-752b6c862a96
 		summarizeBy: none
 		sourceColumn: tiles
 
 	column n_tests
 		dataType: double
 		isHidden
+		lineageTag: 7c07363b-4a1d-4cee-9538-9f2624c6cd4f
 		summarizeBy: none
 		sourceColumn: n_tests
 
 	column dl_x
 		dataType: double
 		isHidden
+		lineageTag: 775308fe-4bc2-4503-a57d-cc3e776dbb1b
 		summarizeBy: none
 		sourceColumn: dl_x
 
 	column ul_x
 		dataType: double
 		isHidden
+		lineageTag: f07a5ff4-0ecf-4d70-b40b-039732c408cd
 		summarizeBy: none
 		sourceColumn: ul_x
 
 	column lat_x
 		dataType: double
 		isHidden
+		lineageTag: e0876e17-65e2-4f8f-99d4-11a33aea509b
 		summarizeBy: none
 		sourceColumn: lat_x
 
 	column lat_tests
 		dataType: double
 		isHidden
+		lineageTag: 63ba051b-af5e-4501-9d95-d2018fb8be6c
 		summarizeBy: none
 		sourceColumn: lat_tests
 
 	column tests_lt10
 		dataType: double
 		isHidden
+		lineageTag: 7413d080-62df-4e33-8566-8b7e8886b4f0
 		summarizeBy: none
 		sourceColumn: tests_lt10
 
@@ -186,3 +238,4 @@ table fact_district_quarter
 				    Typed
 
 	annotation PBI_ResultType = Table
+

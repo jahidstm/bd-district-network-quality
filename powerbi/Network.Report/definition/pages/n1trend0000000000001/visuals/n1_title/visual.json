@@ -20,10 +20,10 @@
                   {
                     "value": "Mobile download is four times faster than in 2019, but growth is slowing",
                     "textStyle": {
+                      "fontWeight": "bold",
                       "fontFamily": "Segoe UI",
                       "fontSize": "15pt",
-                      "color": "#1F2A44",
-                      "fontWeight": "bold"
+                      "color": "#1f2a44"
                     }
                   }
                 ]

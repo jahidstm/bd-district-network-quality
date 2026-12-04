@@ -27,6 +27,7 @@
               },
               "queryRef": "dim_district.district",
               "nativeQueryRef": "district",
+              "active": true,
               "displayName": "District"
             }
           ]
@@ -45,7 +46,8 @@
                 }
               },
               "queryRef": "dim_district.Longitude",
-              "nativeQueryRef": "Longitude"
+              "nativeQueryRef": "Longitude",
+              "active": true
             }
           ]
         },
@@ -274,13 +276,6 @@
                   }
                 }
               }
-            },
-            "borderSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "2D"
-                }
-              }
             }
           }
         }
@@ -352,7 +347,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -414,6 +408,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

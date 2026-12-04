@@ -10,8 +10,11 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_QueryOrder = ["dim_quarter", "dim_district", "fact_district_quarter"]
 
+annotation PBI_ProTooling = ["DevMode"]
+
 ref table dim_quarter
 ref table dim_district
 ref table fact_district_quarter
 
 ref cultureInfo en-US
+

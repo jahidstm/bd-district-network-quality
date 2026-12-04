@@ -26,7 +26,8 @@
                 }
               },
               "queryRef": "dim_district.district",
-              "nativeQueryRef": "district"
+              "nativeQueryRef": "district",
+              "active": true
             }
           ]
         },
@@ -232,7 +233,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -294,7 +294,8 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [

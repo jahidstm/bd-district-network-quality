@@ -1,8 +1,10 @@
 table dim_quarter
+	lineageTag: e6d60c86-a98c-41e7-b952-3590fb2b18e9
 
 	column quarter
 		dataType: string
 		isKey
+		lineageTag: 645ed597-ac23-4f81-b047-45b4a1d8dd94
 		summarizeBy: none
 		sourceColumn: quarter
 
@@ -10,23 +12,29 @@ table dim_quarter
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: f6727f74-6b87-4964-a1c5-fe9ec510d953
 		summarizeBy: none
 		sourceColumn: q_idx
 
 	column year
 		dataType: int64
 		formatString: 0
+		lineageTag: cf8086d2-1bd5-4f41-a801-1372c42239d5
 		summarizeBy: none
 		sourceColumn: year
 
 	column quarter_start
 		dataType: dateTime
 		formatString: yyyy-mm-dd
+		lineageTag: 767e18cf-8c08-48f3-999c-a183270c91bf
 		summarizeBy: none
 		sourceColumn: quarter_start
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column period
 		dataType: string
+		lineageTag: 30c265b1-4491-44d3-8c18-09f0423565ce
 		summarizeBy: none
 		sourceColumn: period
 
@@ -41,3 +49,4 @@ table dim_quarter
 				    Typed
 
 	annotation PBI_ResultType = Table
+

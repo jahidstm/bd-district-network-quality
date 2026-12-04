@@ -1,50 +1,63 @@
 table dim_district
+	lineageTag: 33fadf0e-3fc1-4ce7-bd06-0f674436106b
 
-	measure 'Longitude' = MIN(dim_district[lon])
+	measure Longitude = MIN(dim_district[lon])
 		formatString: 0.0000
+		lineageTag: a4d58f93-7e93-43f6-a113-6e5105009237
 
-	measure 'Latitude' = MIN(dim_district[lat])
+	measure Latitude = MIN(dim_district[lat])
 		formatString: 0.0000
+		lineageTag: f63fe38f-784d-41d5-9f97-e3c6098ba344
 
-	measure 'Districts' = COUNTROWS(dim_district)
+	measure Districts = COUNTROWS(dim_district)
 		formatString: 0
+		lineageTag: e220faa9-31c6-4ff5-94ec-cbf75730f0de
 
 	measure 'Reliably Slow Districts' = CALCULATE(COUNTROWS(dim_district), dim_district[reliably_slow] = "Yes")
 		formatString: 0
+		lineageTag: 4960a3bd-01c7-4378-a2b5-665ce970a2ae
 
 	measure 'Thin Sample Districts' = CALCULATE(COUNTROWS(dim_district), dim_district[thin] = "Yes")
 		formatString: 0
+		lineageTag: 051b1d9e-b5ac-4d64-951c-4906640f5b60
 
 	measure 'District Title' = SELECTEDVALUE(dim_district[district], "Pick a district")
+		lineageTag: 1dd2065b-3dc0-4d20-9978-6fb75cfc5827
 
 	measure 'District Subtitle' = VAR d = SELECTEDVALUE(dim_district[district]) RETURN IF(NOT ISBLANK(d), SELECTEDVALUE(dim_district[division]) & " division  |  " & SELECTEDVALUE(dim_district[grp]) & "  |  rank " & [Slow Rank] & " of 64 (1 = slowest)" & IF(SELECTEDVALUE(dim_district[thin]) = "Yes", "  |  thin sample", ""))
+		lineageTag: 833131f2-2af2-4846-bdef-ec47d2a6eb37
 
 	column district
 		dataType: string
 		isKey
+		lineageTag: 2861cedd-9b15-4d9b-baee-daa2ba66a510
 		summarizeBy: none
 		sourceColumn: district
 
 	column division
 		dataType: string
+		lineageTag: 0c368f1d-34d2-4868-8bcf-43ba986f492d
 		summarizeBy: none
 		sourceColumn: division
 
 	column area_km2
 		dataType: double
 		formatString: #,0
+		lineageTag: cdfc931f-c36a-4154-b75d-b71af368d42a
 		summarizeBy: none
 		sourceColumn: area_km2
 
 	column grp
 		dataType: string
-		sortByColumn: grp_order
+		lineageTag: 7bf1f16b-7c8b-458e-a6bc-3f1242f7b2ff
 		summarizeBy: none
 		sourceColumn: grp
+		sortByColumn: grp_order
 
 	column city_corporations
 		dataType: int64
 		formatString: 0
+		lineageTag: 706ecaba-ab60-4cd5-96c5-da4318ac2ccd
 		summarizeBy: none
 		sourceColumn: city_corporations
 
@@ -52,18 +65,21 @@ table dim_district
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: dc7ef7c4-9acd-4260-add8-c67fd8abc4b5
 		summarizeBy: none
 		sourceColumn: grp_order
 
 	column lon
 		dataType: double
 		isHidden
+		lineageTag: d98ed031-b16d-4a30-8439-3fbc74ebd36e
 		summarizeBy: none
 		sourceColumn: lon
 
 	column lat
 		dataType: double
 		isHidden
+		lineageTag: faacf2ee-eb21-4065-8cff-eaaef168c21a
 		summarizeBy: none
 		sourceColumn: lat
 
@@ -71,12 +87,14 @@ table dim_district
 		dataType: int64
 		isHidden
 		formatString: 0
+		lineageTag: e42b30a0-a4dd-42c0-9ac1-f5319b6327fe
 		summarizeBy: none
 		sourceColumn: rank_fastest_first
 
 	column tier
 		dataType: int64
 		formatString: 0
+		lineageTag: b8bf2309-52e8-484d-b4d5-a51fb698785b
 		summarizeBy: none
 		sourceColumn: tier
 
@@ -84,49 +102,58 @@ table dim_district
 		dataType: double
 		isHidden
 		formatString: #,0
+		lineageTag: f52ff707-6af6-4aba-bebd-9c1e520744ff
 		summarizeBy: none
 		sourceColumn: tests_latest
 
 	column p_bottom5
 		dataType: double
 		formatString: 0%
+		lineageTag: 1bfcc9f5-b587-4470-9df8-f1f783bcdfa7
 		summarizeBy: none
 		sourceColumn: p_bottom5
 
 	column p_tier4
 		dataType: double
 		formatString: 0%
+		lineageTag: 5f23bfef-a383-4ccd-ac89-2e31f24f5ca8
 		summarizeBy: none
 		sourceColumn: p_tier4
 
 	column thin
 		dataType: string
+		lineageTag: 71f34999-ae57-4d8b-8fa1-e84af8dc040d
 		summarizeBy: none
 		sourceColumn: thin
 
 	column slow_rank
 		dataType: int64
 		formatString: 0
+		lineageTag: a8d819bf-02c6-414a-9ab9-98237caa96c2
 		summarizeBy: none
 		sourceColumn: slow_rank
 
 	column tier_label
 		dataType: string
+		lineageTag: 191e3033-3a35-4c1a-aeb3-33f3a9b4be73
 		summarizeBy: none
 		sourceColumn: tier_label
 
 	column reliably_slow
 		dataType: string
+		lineageTag: 985fe8e1-c810-450c-b339-bf41a21594f6
 		summarizeBy: none
 		sourceColumn: reliably_slow
 
 	column interval_95
 		dataType: string
+		lineageTag: a4d6c525-f4cf-4016-9f01-ba2c42cf4ec1
 		summarizeBy: none
 		sourceColumn: interval_95
 
 	column rank_range
 		dataType: string
+		lineageTag: 41c5adbd-f888-444f-b6da-1348ba6a62c6
 		summarizeBy: none
 		sourceColumn: rank_range
 
@@ -141,3 +168,4 @@ table dim_district
 				    Typed
 
 	annotation PBI_ResultType = Table
+

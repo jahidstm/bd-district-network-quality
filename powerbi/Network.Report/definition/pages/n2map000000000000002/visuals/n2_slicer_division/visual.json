@@ -27,6 +27,7 @@
               },
               "queryRef": "dim_district.division",
               "nativeQueryRef": "division",
+              "active": true,
               "displayName": "Division"
             }
           ]

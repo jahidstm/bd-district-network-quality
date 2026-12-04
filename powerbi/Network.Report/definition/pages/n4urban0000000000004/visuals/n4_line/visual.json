@@ -26,7 +26,26 @@
                 }
               },
               "queryRef": "dim_quarter.quarter_start",
-              "nativeQueryRef": "quarter_start"
+              "nativeQueryRef": "quarter_start",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_district"
+                    }
+                  },
+                  "Property": "grp"
+                }
+              },
+              "queryRef": "dim_district.grp",
+              "nativeQueryRef": "grp"
             }
           ]
         },
@@ -46,24 +65,6 @@
               "queryRef": "fact_district_quarter.Download Mbps",
               "nativeQueryRef": "Download Mbps",
               "displayName": "Download, Mbps"
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_district"
-                    }
-                  },
-                  "Property": "grp"
-                }
-              },
-              "queryRef": "dim_district.grp",
-              "nativeQueryRef": "grp"
             }
           ]
         }
@@ -338,7 +339,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -380,6 +380,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

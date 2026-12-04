@@ -27,6 +27,7 @@
               },
               "queryRef": "dim_quarter.year",
               "nativeQueryRef": "year",
+              "active": true,
               "displayName": "Year"
             }
           ]

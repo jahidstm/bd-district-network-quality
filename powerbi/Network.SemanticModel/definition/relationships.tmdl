@@ -5,3 +5,4 @@ relationship fact_district_quarter_district
 relationship fact_district_quarter_quarter
 	fromColumn: fact_district_quarter.quarter
 	toColumn: dim_quarter.quarter
+
