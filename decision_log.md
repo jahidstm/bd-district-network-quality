@@ -139,3 +139,23 @@ Result: `data/processed/tiles_bd.parquet` (gitignored) with 581,196 tile-quarter
   to year.
 - **Composition check:** the national speed is also computed with each district's weight fixed at its share of
   all tests over the 31 quarters, to see whether the recent rise comes only from Dhaka's growing share of tests.
+
+## Notes from the Excel step (`scripts/05_build_excel.py`, `excel/District_League_Table.xlsx`)
+
+- **The notebook now also writes `data/processed/district_intervals.csv`** (64 rows: 95% interval, rank interval,
+  chance of being in the slowest tier, thin flag), so the Excel file and the notebook use the same bootstrap
+  numbers. Rerunning the notebook gave the same numbers and the same charts.
+- **Ranks, tiers, change and ratios are formulas in the workbook,** worked out from speeds stored to two
+  decimals. Because of that rounding, "Change %" can differ from the notebook by up to 0.5 points (Khagrachhari:
+  536.3 in Excel, 536.8 in the notebook, because its 2019 speed is only 6.77). Ranks, tiers, the "moved closer"
+  flag and the top 10 are the same.
+- **Planning score:** three parts scaled from 0 (best district) to 100 (worst district): low download speed,
+  a fall in the ratio to the national speed since 2019, and the share of tests in tiles below 10 Mbps. Default
+  weights 50, 30 and 20 are my choice, in yellow input cells. With default weights the top 10 is Patuakhali,
+  Cox's Bazar, Sunamganj, Netrakona, Barguna, Panchagarh, Lalmonirhat, Pabna, Sherpur and Pirojpur, which
+  includes all seven districts from the notebook's slowest-tier list. Weights of 100/0/0 give exactly the ten
+  slowest districts by speed. Panchagarh is a thin sample (837 tests).
+- **Checks:** opened in Excel: 1,303 formulas, no error cell. The ranks, tiers, speeds, tests, changes,
+  ratios, gaps, moved-closer flags, thin flags and chances match the SQL outputs for all 64 districts, and the 64
+  scores and the top 10 match a pandas recalculation. The lookup was tried on three districts and the weights on
+  four settings, and zero weights give 0 instead of an error. The workbook holds no tile data.
