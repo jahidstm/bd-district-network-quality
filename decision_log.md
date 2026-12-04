@@ -119,3 +119,23 @@ Result: `data/processed/tiles_bd.parquet` (gitignored) with 581,196 tile-quarter
   fastest district with the first-period and ratio figures for the slowest, the group speeds and tests for
   2026-Q3, and the shares of tests below 5 and 10 Mbps for one district and for the country all match. The sum
   of tests in every output equals the table total.
+
+## Notes from the analysis (`notebooks/analysis.ipynb`)
+
+- **Thin samples: fewer than 1,000 tests in the latest four quarters.** Seven districts (Meherpur,
+  Khagrachhari, Bandarban, Rangamati, Joypurhat, Jhalokati, Panchagarh). 1,000 is about the 10th percentile of
+  district test counts (955). They stay in every table and chart, marked "thin", and are not named as fastest
+  or slowest on their point value alone. I chose to mark them rather than drop them, because a planner still
+  needs a figure for every district, and the interval shows how far to trust it.
+- **Intervals by bootstrap.** For each district, the tile-quarters of the latest period are drawn again with
+  replacement 2,000 times (seed 2026) and the test-weighted speed recomputed; the 2.5th and 97.5th percentiles
+  give the 95% interval, and ranking all 64 districts in each draw gives an interval for the rank. Tile-quarters
+  are treated as independent, although the same tile appears in up to four quarters, so the intervals are
+  probably a little too narrow.
+- **Priority list rule:** a district is listed if it is in the slowest 16 (tier 4) in at least 90% of the
+  draws. Seven districts meet it.
+- **Gap between districts:** compared as the average of the slowest 16 districts divided by the average of the
+  fastest 16, per calendar year and for the latest four quarters. The districts in each group change from year
+  to year.
+- **Composition check:** the national speed is also computed with each district's weight fixed at its share of
+  all tests over the 31 quarters, to see whether the recent rise comes only from Dhaka's growing share of tests.
