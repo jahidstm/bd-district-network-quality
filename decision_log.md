@@ -159,3 +159,19 @@ Result: `data/processed/tiles_bd.parquet` (gitignored) with 581,196 tile-quarter
   ratios, gaps, moved-closer flags, thin flags and chances match the SQL outputs for all 64 districts, and the 64
   scores and the top 10 match a pandas recalculation. The lookup was tried on three districts and the weights on
   four settings, and zero weights give 0 instead of an error. The workbook holds no tile data.
+
+## Notes from the Power BI step (`scripts/06_export_powerbi.py`, `powerbi/`)
+
+- **The model gets district-by-quarter sums, not tiles:** 1,984 rows with tests and the sums of speed x tests.
+  Any test-weighted average can be rebuilt from them exactly, so the report needs no tile rows and
+  `powerbi/data/` stays out of the repository.
+- **The map is a scatter chart over a district outline,** not the Shape Map in the plan. Shape Map is a preview
+  visual that each person has to switch on, so most people would see a blank map. Each district is a point at
+  its centre; the outline image and the chart axes share the same longitude and latitude box. Details in
+  `powerbi/layout_spec.md`.
+- **Two numbers are worked out more exactly than in the notebook:** the 2024 rest-to-city ratio is 0.967 (the
+  notebook prints 0.96 because it divides speeds already rounded to one decimal), and Dhaka's share of tests is
+  the share of the year's tests (19.5% in 2023, 27.7% in 2025; the notebook averages quarterly shares and prints
+  19.8% and 27.5%). The README uses the report's figures.
+- **Checks:** 13,339 values read from the Power BI model through the local engine match pandas run straight on
+  the tile file, including the 64 ranks against the SQL ranking.

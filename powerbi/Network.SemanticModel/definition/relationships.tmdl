@@ -1,0 +1,7 @@
+relationship fact_district_quarter_district
+	fromColumn: fact_district_quarter.district
+	toColumn: dim_district.district
+
+relationship fact_district_quarter_quarter
+	fromColumn: fact_district_quarter.quarter
+	toColumn: dim_quarter.quarter

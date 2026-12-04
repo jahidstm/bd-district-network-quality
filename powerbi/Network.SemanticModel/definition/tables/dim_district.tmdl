@@ -1,0 +1,143 @@
+table dim_district
+
+	measure 'Longitude' = MIN(dim_district[lon])
+		formatString: 0.0000
+
+	measure 'Latitude' = MIN(dim_district[lat])
+		formatString: 0.0000
+
+	measure 'Districts' = COUNTROWS(dim_district)
+		formatString: 0
+
+	measure 'Reliably Slow Districts' = CALCULATE(COUNTROWS(dim_district), dim_district[reliably_slow] = "Yes")
+		formatString: 0
+
+	measure 'Thin Sample Districts' = CALCULATE(COUNTROWS(dim_district), dim_district[thin] = "Yes")
+		formatString: 0
+
+	measure 'District Title' = SELECTEDVALUE(dim_district[district], "Pick a district")
+
+	measure 'District Subtitle' = VAR d = SELECTEDVALUE(dim_district[district]) RETURN IF(NOT ISBLANK(d), SELECTEDVALUE(dim_district[division]) & " division  |  " & SELECTEDVALUE(dim_district[grp]) & "  |  rank " & [Slow Rank] & " of 64 (1 = slowest)" & IF(SELECTEDVALUE(dim_district[thin]) = "Yes", "  |  thin sample", ""))
+
+	column district
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: district
+
+	column division
+		dataType: string
+		summarizeBy: none
+		sourceColumn: division
+
+	column area_km2
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: area_km2
+
+	column grp
+		dataType: string
+		sortByColumn: grp_order
+		summarizeBy: none
+		sourceColumn: grp
+
+	column city_corporations
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: city_corporations
+
+	column grp_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: grp_order
+
+	column lon
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: lon
+
+	column lat
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: lat
+
+	column rank_fastest_first
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: rank_fastest_first
+
+	column tier
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: tier
+
+	column tests_latest
+		dataType: double
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: tests_latest
+
+	column p_bottom5
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: p_bottom5
+
+	column p_tier4
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: p_tier4
+
+	column thin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: thin
+
+	column slow_rank
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: slow_rank
+
+	column tier_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tier_label
+
+	column reliably_slow
+		dataType: string
+		summarizeBy: none
+		sourceColumn: reliably_slow
+
+	column interval_95
+		dataType: string
+		summarizeBy: none
+		sourceColumn: interval_95
+
+	column rank_range
+		dataType: string
+		summarizeBy: none
+		sourceColumn: rank_range
+
+	partition dim_district = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("c:\Users\user\Documents\Projects\data_analytics\bd-district-network-quality\powerbi\data\dim_district.csv"),[Delimiter=",", Columns=19, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"district", type text}, {"division", type text}, {"area_km2", type number}, {"grp", type text}, {"city_corporations", Int64.Type}, {"grp_order", Int64.Type}, {"lon", type number}, {"lat", type number}, {"rank_fastest_first", Int64.Type}, {"tier", Int64.Type}, {"tests_latest", type number}, {"p_bottom5", type number}, {"p_tier4", type number}, {"thin", type text}, {"slow_rank", Int64.Type}, {"tier_label", type text}, {"reliably_slow", type text}, {"interval_95", type text}, {"rank_range", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

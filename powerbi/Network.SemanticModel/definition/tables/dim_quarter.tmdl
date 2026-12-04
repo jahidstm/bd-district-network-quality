@@ -1,0 +1,43 @@
+table dim_quarter
+
+	column quarter
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column q_idx
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: q_idx
+
+	column year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter_start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: quarter_start
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	partition dim_quarter = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("c:\Users\user\Documents\Projects\data_analytics\bd-district-network-quality\powerbi\data\dim_quarter.csv"),[Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"quarter", type text}, {"q_idx", Int64.Type}, {"year", Int64.Type}, {"quarter_start", type date}, {"period", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

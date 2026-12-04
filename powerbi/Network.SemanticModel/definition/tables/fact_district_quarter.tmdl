@@ -1,0 +1,188 @@
+table fact_district_quarter
+
+	measure 'Tests' = SUM(fact_district_quarter[n_tests])
+		formatString: #,0
+
+	measure 'Download Mbps' = DIVIDE(SUM(fact_district_quarter[dl_x]), [Tests])
+		formatString: 0.0
+
+	measure 'Upload Mbps' = DIVIDE(SUM(fact_district_quarter[ul_x]), [Tests])
+		formatString: 0.0
+
+	measure 'Latency ms' = DIVIDE(SUM(fact_district_quarter[lat_x]), SUM(fact_district_quarter[lat_tests]))
+		formatString: 0.0
+
+	measure '% Tests Below 10 Mbps' = DIVIDE(SUM(fact_district_quarter[tests_lt10]), [Tests])
+		formatString: 0.0%
+
+	measure 'National Download' = CALCULATE([Download Mbps], REMOVEFILTERS(dim_district))
+		formatString: 0.0
+
+	measure 'Ratio to National' = DIVIDE([Download Mbps], [National Download])
+		formatString: 0.00
+
+	measure 'Download Last Quarter' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Download Mbps], dim_quarter[q_idx] = q)
+		formatString: 0.0
+
+	measure 'Download Year Ago' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Download Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
+		formatString: 0.0
+
+	measure 'Download YoY %' = VAR ago = [Download Year Ago] RETURN IF(NOT ISBLANK(ago), DIVIDE([Download Last Quarter], ago) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Download YoY Text' = VAR c = [Download YoY %] RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+
+	measure 'Upload Last Quarter' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Upload Mbps], dim_quarter[q_idx] = q)
+		formatString: 0.0
+
+	measure 'Upload Year Ago' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Upload Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
+		formatString: 0.0
+
+	measure 'Upload YoY %' = VAR ago = [Upload Year Ago] RETURN IF(NOT ISBLANK(ago), DIVIDE([Upload Last Quarter], ago) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Upload YoY Text' = VAR c = [Upload YoY %] RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+
+	measure 'Latency Last Quarter' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Latency ms], dim_quarter[q_idx] = q)
+		formatString: 0.0
+
+	measure 'Latency Year Ago' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Latency ms], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
+		formatString: 0.0
+
+	measure 'Latency YoY %' = VAR ago = [Latency Year Ago] RETURN IF(NOT ISBLANK(ago), DIVIDE([Latency Last Quarter], ago) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Latency YoY Text' = VAR c = [Latency YoY %] RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+
+	measure 'Tests Last Quarter' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Tests], dim_quarter[q_idx] = q)
+		formatString: #,0
+
+	measure 'Tests Year Ago' = VAR q = MAX(dim_quarter[q_idx]) RETURN CALCULATE([Tests], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
+		formatString: #,0
+
+	measure 'Tests YoY %' = VAR ago = [Tests Year Ago] RETURN IF(NOT ISBLANK(ago), DIVIDE([Tests Last Quarter], ago) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+
+	measure 'Tests YoY Text' = VAR c = [Tests YoY %] RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+
+	measure 'Latest Download' = CALCULATE([Download Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+		formatString: 0.0
+
+	measure 'First Download' = CALCULATE([Download Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "First")
+		formatString: 0.0
+
+	measure 'Change Since 2019 %' = DIVIDE([Latest Download], [First Download]) - 1
+		formatString: +0%;-0%;0%
+
+	measure 'Latest National' = CALCULATE([National Download], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+		formatString: 0.0
+
+	measure 'Latest Ratio' = DIVIDE([Latest Download], [Latest National])
+		formatString: 0.00
+
+	measure 'First Ratio' = DIVIDE([First Download], CALCULATE([National Download], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "First"))
+		formatString: 0.00
+
+	measure 'Ratio Change' = [Latest Ratio] - [First Ratio]
+		formatString: +0.00;-0.00;0.00
+
+	measure 'Districts Fell Behind' = COUNTROWS(FILTER(VALUES(dim_district[district]), [Ratio Change] < 0))
+		formatString: 0
+
+	measure 'Latest Tests' = CALCULATE([Tests], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+		formatString: #,0
+
+	measure 'Latest Upload' = CALCULATE([Upload Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+		formatString: 0.0
+
+	measure 'Latest Latency' = CALCULATE([Latency ms], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+		formatString: 0.0
+
+	measure 'Latest % Below 10 Mbps' = CALCULATE([% Tests Below 10 Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+		formatString: 0.0%
+
+	measure 'Slow Rank' = IF(HASONEVALUE(dim_district[district]), RANKX(ALL(dim_district), [Latest Download], , ASC))
+		formatString: 0
+
+	measure 'Slowest District' = CONCATENATEX(TOPN(1, VALUES(dim_district[district]), [Latest Download], ASC), dim_district[district], ", ")
+
+	measure 'Slowest Download' = MINX(VALUES(dim_district[district]), [Latest Download])
+		formatString: 0.0
+
+	measure 'Fastest to Slowest' = DIVIDE(MAXX(VALUES(dim_district[district]), [Latest Download]), [Slowest Download])
+		formatString: 0.00
+
+	measure 'Rest to City Ratio' = DIVIDE(CALCULATE([Download Mbps], dim_district[grp] = "Rest of country"), CALCULATE([Download Mbps], dim_district[grp] <> "Rest of country"))
+		formatString: 0.00
+
+	measure 'Share of Tests' = DIVIDE([Tests], CALCULATE([Tests], REMOVEFILTERS(dim_district)))
+		formatString: 0.0%
+
+	measure 'Dhaka Share of Tests' = CALCULATE([Share of Tests], dim_district[district] = "Dhaka")
+		formatString: 0.0%
+
+	column district
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: district
+
+	column quarter
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column tiles
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: tiles
+
+	column n_tests
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: n_tests
+
+	column dl_x
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: dl_x
+
+	column ul_x
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: ul_x
+
+	column lat_x
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: lat_x
+
+	column lat_tests
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: lat_tests
+
+	column tests_lt10
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: tests_lt10
+
+	partition fact_district_quarter = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("c:\Users\user\Documents\Projects\data_analytics\bd-district-network-quality\powerbi\data\fact_district_quarter.csv"),[Delimiter=",", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"district", type text}, {"quarter", type text}, {"tiles", type number}, {"n_tests", type number}, {"dl_x", type number}, {"ul_x", type number}, {"lat_x", type number}, {"lat_tests", type number}, {"tests_lt10", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

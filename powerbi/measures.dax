@@ -1,0 +1,109 @@
+// Measures for powerbi/Network.pbip; the same DAX is in the model (powerbi/Network.SemanticModel/definition/tables).
+// Speeds are test-weighted: sum of (tile speed x tests) / sum of tests, the same as the SQL and the notebook.
+// Latest = Q4 2025 to Q3 2026, First = 2019 (dim_quarter[period]).
+DEFINE
+
+// ---- base
+MEASURE fact_district_quarter[Tests] = SUM(fact_district_quarter[n_tests])
+MEASURE fact_district_quarter[Download Mbps] = DIVIDE(SUM(fact_district_quarter[dl_x]), [Tests])
+MEASURE fact_district_quarter[Upload Mbps] = DIVIDE(SUM(fact_district_quarter[ul_x]), [Tests])
+// latency is missing for a few tiles, so it has its own test count
+MEASURE fact_district_quarter[Latency ms] = DIVIDE(SUM(fact_district_quarter[lat_x]), SUM(fact_district_quarter[lat_tests]))
+MEASURE fact_district_quarter[% Tests Below 10 Mbps] = DIVIDE(SUM(fact_district_quarter[tests_lt10]), [Tests])
+
+// ---- national and year on year
+MEASURE fact_district_quarter[National Download] = CALCULATE([Download Mbps], REMOVEFILTERS(dim_district))
+MEASURE fact_district_quarter[Ratio to National] = DIVIDE([Download Mbps], [National Download])
+// cards on the National Trend page: the last quarter in the year range against the same quarter a year before
+MEASURE fact_district_quarter[Download Last Quarter] =
+    VAR q = MAX(dim_quarter[q_idx])
+    RETURN CALCULATE([Download Mbps], dim_quarter[q_idx] = q)
+MEASURE fact_district_quarter[Download Year Ago] =
+    VAR q = MAX(dim_quarter[q_idx])
+    RETURN CALCULATE([Download Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
+MEASURE fact_district_quarter[Download YoY %] =
+    VAR ago = [Download Year Ago]
+    RETURN IF(NOT ISBLANK(ago), DIVIDE([Download Last Quarter], ago) - 1)
+MEASURE fact_district_quarter[Download YoY Text] =
+    VAR c = [Download YoY %]
+    RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+MEASURE fact_district_quarter[Upload Last Quarter] =
+    VAR q = MAX(dim_quarter[q_idx])
+    RETURN CALCULATE([Upload Mbps], dim_quarter[q_idx] = q)
+MEASURE fact_district_quarter[Upload Year Ago] =
+    VAR q = MAX(dim_quarter[q_idx])
+    RETURN CALCULATE([Upload Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
+MEASURE fact_district_quarter[Upload YoY %] =
+    VAR ago = [Upload Year Ago]
+    RETURN IF(NOT ISBLANK(ago), DIVIDE([Upload Last Quarter], ago) - 1)
+MEASURE fact_district_quarter[Upload YoY Text] =
+    VAR c = [Upload YoY %]
+    RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+MEASURE fact_district_quarter[Latency Last Quarter] =
+    VAR q = MAX(dim_quarter[q_idx])
+    RETURN CALCULATE([Latency ms], dim_quarter[q_idx] = q)
+MEASURE fact_district_quarter[Latency Year Ago] =
+    VAR q = MAX(dim_quarter[q_idx])
+    RETURN CALCULATE([Latency ms], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
+MEASURE fact_district_quarter[Latency YoY %] =
+    VAR ago = [Latency Year Ago]
+    RETURN IF(NOT ISBLANK(ago), DIVIDE([Latency Last Quarter], ago) - 1)
+MEASURE fact_district_quarter[Latency YoY Text] =
+    VAR c = [Latency YoY %]
+    RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+MEASURE fact_district_quarter[Tests Last Quarter] =
+    VAR q = MAX(dim_quarter[q_idx])
+    RETURN CALCULATE([Tests], dim_quarter[q_idx] = q)
+MEASURE fact_district_quarter[Tests Year Ago] =
+    VAR q = MAX(dim_quarter[q_idx])
+    RETURN CALCULATE([Tests], REMOVEFILTERS(dim_quarter), dim_quarter[q_idx] = q - 4)
+MEASURE fact_district_quarter[Tests YoY %] =
+    VAR ago = [Tests Year Ago]
+    RETURN IF(NOT ISBLANK(ago), DIVIDE([Tests Last Quarter], ago) - 1)
+MEASURE fact_district_quarter[Tests YoY Text] =
+    VAR c = [Tests YoY %]
+    RETURN IF(NOT ISBLANK(c), FORMAT(c, "+0.0%;-0.0%;0.0%") & " vs year ago")
+
+// ---- latest four quarters against 2019 (ignore the quarter and year slicers)
+MEASURE fact_district_quarter[Latest Download] = CALCULATE([Download Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+MEASURE fact_district_quarter[First Download] = CALCULATE([Download Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "First")
+MEASURE fact_district_quarter[Change Since 2019 %] = DIVIDE([Latest Download], [First Download]) - 1
+MEASURE fact_district_quarter[Latest National] = CALCULATE([National Download], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+MEASURE fact_district_quarter[Latest Ratio] = DIVIDE([Latest Download], [Latest National])
+MEASURE fact_district_quarter[First Ratio] = DIVIDE([First Download], CALCULATE([National Download], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "First"))
+MEASURE fact_district_quarter[Ratio Change] = [Latest Ratio] - [First Ratio]
+MEASURE fact_district_quarter[Districts Fell Behind] = COUNTROWS(FILTER(VALUES(dim_district[district]), [Ratio Change] < 0))
+MEASURE fact_district_quarter[Latest Tests] = CALCULATE([Tests], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+MEASURE fact_district_quarter[Latest Upload] = CALCULATE([Upload Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+MEASURE fact_district_quarter[Latest Latency] = CALCULATE([Latency ms], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+MEASURE fact_district_quarter[Latest % Below 10 Mbps] = CALCULATE([% Tests Below 10 Mbps], REMOVEFILTERS(dim_quarter), dim_quarter[period] = "Latest")
+
+// ---- ranking (1 = slowest of the 64, whatever the division slicer shows)
+MEASURE fact_district_quarter[Slow Rank] =
+    IF(HASONEVALUE(dim_district[district]), RANKX(ALL(dim_district), [Latest Download], , ASC))
+MEASURE fact_district_quarter[Slowest District] =
+    CONCATENATEX(TOPN(1, VALUES(dim_district[district]), [Latest Download], ASC), dim_district[district], ", ")
+MEASURE fact_district_quarter[Slowest Download] = MINX(VALUES(dim_district[district]), [Latest Download])
+MEASURE fact_district_quarter[Fastest to Slowest] =
+    DIVIDE(MAXX(VALUES(dim_district[district]), [Latest Download]), [Slowest Download])
+
+// ---- city corporation districts against the rest
+MEASURE fact_district_quarter[Rest to City Ratio] =
+    DIVIDE(CALCULATE([Download Mbps], dim_district[grp] = "Rest of country"),
+           CALCULATE([Download Mbps], dim_district[grp] <> "Rest of country"))
+MEASURE fact_district_quarter[Share of Tests] = DIVIDE([Tests], CALCULATE([Tests], REMOVEFILTERS(dim_district)))
+MEASURE fact_district_quarter[Dhaka Share of Tests] = CALCULATE([Share of Tests], dim_district[district] = "Dhaka")
+
+// ---- map and labels
+MEASURE dim_district[Longitude] = MIN(dim_district[lon])
+MEASURE dim_district[Latitude] = MIN(dim_district[lat])
+MEASURE dim_district[Districts] = COUNTROWS(dim_district)
+MEASURE dim_district[Reliably Slow Districts] = CALCULATE(COUNTROWS(dim_district), dim_district[reliably_slow] = "Yes")
+MEASURE dim_district[Thin Sample Districts] = CALCULATE(COUNTROWS(dim_district), dim_district[thin] = "Yes")
+MEASURE dim_district[District Title] = SELECTEDVALUE(dim_district[district], "Pick a district")
+MEASURE dim_district[District Subtitle] =
+    VAR d = SELECTEDVALUE(dim_district[district])
+    RETURN IF(NOT ISBLANK(d),
+        SELECTEDVALUE(dim_district[division]) & " division  |  " & SELECTEDVALUE(dim_district[grp])
+        & "  |  rank " & [Slow Rank] & " of 64 (1 = slowest)"
+        & IF(SELECTEDVALUE(dim_district[thin]) = "Yes", "  |  thin sample", ""))
