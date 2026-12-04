@@ -1,0 +1,25 @@
+# Ookla tiles and anything built from them at tile level stay local
+data/raw/*
+!data/raw/.gitkeep
+data/processed/tiles_*
+*.duckdb
+*.duckdb.wal
+powerbi/data/
+*.zip
+*.parquet
+
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.env
+*.env
+~$*
+*.pbix
+*.tmp
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+**/.pbi/editorSettings.json
+TASKS.md
+.DS_Store
+Thumbs.db
+desktop.ini
