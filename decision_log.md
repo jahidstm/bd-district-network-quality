@@ -82,3 +82,40 @@ tile, and tests before and after match; every one of the 64 districts has tiles;
 quarter; every tile has at least one test.
 Result: `data/processed/tiles_bd.parquet` (gitignored) with 581,196 tile-quarters and 2,678,458 tests over
 31 quarters, and `data/processed/districts.csv` with 64 districts, their division and area.
+
+## Notes from the SQL step (`sql/`, `scripts/03_load_db.py`, `scripts/04_run_queries.py`)
+
+- **DuckDB, one local file.** The clean tiles, the 64 districts and the city corporation list are loaded into
+  `data/network.duckdb` (gitignored). The script checks rows (581,196), tests (2,678,458), districts (64) and
+  quarters (31) against the Parquet file. There are no indexes: DuckDB scans columns and every query runs in
+  about a second.
+- **Speed is always test-weighted:** `SUM(speed * tests) / SUM(tests)`. Tile averages are weighted by the number
+  of tests in the tile, so a tile with one test has little influence. Latency is weighted the same way over the
+  tiles that have a latency.
+- **Two periods of four quarters for rankings and change:** the first four quarters in the data (2019-Q1 to
+  2019-Q4) and the latest four (2025-Q4 to 2026-Q3). Four quarters cancel out seasons and give every district
+  more tests than one quarter does. 2026 alone would have only three quarters.
+- **The gap to the national figure is a ratio (district divided by national).** In Mbps every gap grows when
+  everything gets faster, so a district can fall behind in the ratio while its gap in Mbps shows nothing
+  special, and the other way round. `catching_up` means the ratio rose between the two periods. 29 of the 64
+  districts did, and Dhaka did not (1.296 to 1.278).
+- **Tiers use `NTILE(4)` on the latest speed:** 16 districts each, tier 1 the fastest. The rank and the tier
+  use all 64 districts, whatever their number of tests. The test cut-off for rankings is set in Phase 3.
+- **A thin sample can win a ranking.** Meherpur is the second fastest district (46.4 Mbps) on only 705 tests in
+  the latest four quarters. The districts with the fewest latest tests are Bandarban (574), Meherpur (705) and
+  Panchagarh (837). Phase 3 gives the bottom of the ranking an interval and tests how it changes without them.
+- **The national figure and the district average differ.** In Q3 2026 the test-weighted national speed is
+  42.5 Mbps and the average of the 64 district speeds is 35.2, because 28% of the tests come from Dhaka
+  district. The national trend file has both.
+- **City corporation districts (`urban` table).** 13 city corporations in 12 districts (Dhaka has two): Barisal,
+  Bogra, Chittagong, Comilla, Dhaka, Gazipur, Khulna, Mymensingh, Narayanganj, Rajshahi, Rangpur and Sylhet.
+  Source: https://en.wikipedia.org/wiki/List_of_city_corporations_in_Bangladesh, read on 4 December 2026, which
+  lists Bogura as the newest corporation. The groups are Dhaka, the other 11, and the other 52 districts. A
+  district with a city corporation also has rural areas, so this is a rough split, not urban against rural.
+- **Outputs.** `data/processed/sql_01...05_*.csv` hold national, district and group figures only (at most 1,984
+  rows each). The script asserts that no quadkey column is in them.
+- **Cross-checks against pandas on the tile file:** national download and upload for 2019-Q1 and 2026-Q3,
+  latency and year-on-year change for 2026-Q3, Sylhet in 2024-Q2 (speed, gap, tests, tiles), the slowest and
+  fastest district with the first-period and ratio figures for the slowest, the group speeds and tests for
+  2026-Q3, and the shares of tests below 5 and 10 Mbps for one district and for the country all match. The sum
+  of tests in every output equals the table total.
